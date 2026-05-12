@@ -1,240 +1,902 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReconFlow Commerce MVP</title>
+  <title>FinControl VKR — MVP платформы контроля расчетных операций</title>
   <style>
-    :root{color-scheme:dark;--bg:#07101f;--panel:#0d1527e8;--line:#26304d;--text:#f8fafc;--muted:#94a3b8;--blue:#2563eb;--green:#22c55e;--amber:#f59e0b;font-family:Inter,system-ui,sans-serif}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(180deg,#07101f,#0a1425);color:var(--text)}button,input,select{font:inherit}
-    .app{max-width:1400px;margin:0 auto;padding:24px}.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.18)}
-    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.heroMain{background:linear-gradient(180deg,#0f162a,#0b1020);border:1px solid var(--line);border-radius:28px;padding:28px}.badge{display:inline-flex;padding:8px 12px;border-radius:999px;background:#2563eb22;color:#bfdbfe;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
-    h1{font-size:clamp(40px,6vw,66px);line-height:1;margin:16px 0 12px}h2{margin:0;font-size:30px}h3{margin:0 0 10px}.muted{color:var(--muted);line-height:1.7}.actions,.row{display:flex;gap:12px;align-items:center}.between{justify-content:space-between}.right{justify-content:flex-end}.topGap{margin-top:28px}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:16px;border:1px solid transparent;cursor:pointer;color:#fff;text-decoration:none}.primary{background:linear-gradient(180deg,#2563eb,#1d4ed8)}.secondary{background:#0f172acc;border-color:var(--line)}.ghost{background:#22c55e12;color:#dcfce7;border-color:#22c55e3d}
-    .grid3,.grid4,.grid2,.grid5{display:grid;gap:16px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid5{grid-template-columns:repeat(5,minmax(0,1fr))}.heroMain .grid3{margin-top:18px}
-    .big{font-size:34px;font-weight:700;margin-top:8px}.medium{font-size:28px;font-weight:700;margin-top:8px}.small{font-size:14px}
-    .stack{display:grid;gap:12px;margin-top:16px}.stepBox{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px;border-radius:18px;background:#0a1020;border:1px solid var(--line)}.stepBox span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;background:#2563eb22;color:#bfdbfe;font-weight:700}
-    .toggle{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}.toggle button{min-height:40px;padding:0 16px;border:0;background:transparent;color:var(--muted);border-radius:12px;cursor:pointer}.toggle .active{background:#2563eb22;color:#fff}
-    .sourceName{font-size:18px;font-weight:600}.bullet,.flow,.issueBox,.effectLine,.search,.barBox{background:#0a1020;border:1px solid var(--line);border-radius:16px}.bullet,.flow,.issueBox,.barBox{padding:14px}.search{display:flex;align-items:center;gap:8px;padding:0 12px;height:46px}.search input{border:0;outline:0;background:transparent;color:#fff;min-width:220px;width:100%}.filters{display:flex;gap:12px;flex-wrap:wrap}.filters select{height:46px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:#fff;padding:0 12px}
-    .tableWrap{overflow:auto}.tableWrap table{width:100%;min-width:960px;border-collapse:collapse}.tableWrap th,.tableWrap td{padding:14px 16px;text-align:left;border-top:1px solid var(--line)}.tableWrap th{border-top:0;background:#08101c;color:var(--muted);position:sticky;top:0}.strong{font-weight:700;color:#fff}
-    .pill{display:inline-flex;min-height:28px;align-items:center;justify-content:center;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent}.ok{background:#22c55e1a;color:#bbf7d0;border-color:#22c55e33}.auto{background:#2563eb1f;color:#bfdbfe;border-color:#2563eb3d}.warn{background:#f59e0b1f;color:#fde68a;border-color:#f59e0b3d}
-    .issueTitle{margin-top:6px;color:#dbe4f1}.issueBox p{margin:8px 0 0}.issueHead{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.effectLine{display:flex;align-items:center;justify-content:space-between;padding:14px;margin-top:12px}.barLabel{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.barTrack{height:12px;border-radius:999px;background:#13203a;overflow:hidden}.barFill{height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#22c55e)}
-    .qrCard{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center}.qrBox{min-height:220px;border:1px dashed #51617f;border-radius:24px;display:flex;align-items:center;justify-content:center;text-align:center;color:#7d8db0;background:#0a1020}
-    .overlay{position:fixed;inset:0;background:rgba(2,6,14,.68);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;padding:18px;z-index:50}.overlay.show{display:flex}.overlayCard{width:min(820px,100%);background:#08101cf5;border:1px solid #344161;border-radius:24px;padding:22px}.iconBtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:#fff;cursor:pointer}.progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}.dot{height:6px;border-radius:999px;background:#94a3b833}.dot.active{background:linear-gradient(90deg,#2563eb,#22c55e)}.spotlight{box-shadow:0 0 0 1px rgba(37,99,235,.55),0 0 0 8px rgba(37,99,235,.08),0 24px 80px rgba(0,0,0,.18)}
-    @media(max-width:1100px){.hero,.grid2,.qrCard{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid5{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:760px){.app{padding:16px}.heroMain,.card{padding:18px}.grid3,.grid4,.grid2,.grid5{grid-template-columns:1fr}.actions,.row,.filters{flex-direction:column;align-items:stretch}.between{align-items:flex-start}.search input{min-width:0}}
+    :root {
+      --bg: #0f172a;
+      --bg2: #111827;
+      --card: rgba(255,255,255,0.08);
+      --card2: rgba(255,255,255,0.12);
+      --line: rgba(255,255,255,0.14);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --blue: #60a5fa;
+      --green: #34d399;
+      --red: #fb7185;
+      --yellow: #fbbf24;
+      --purple: #a78bfa;
+      --shadow: 0 18px 55px rgba(0,0,0,0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(96,165,250,0.22), transparent 30%),
+        radial-gradient(circle at top right, rgba(167,139,250,0.18), transparent 32%),
+        linear-gradient(135deg, #0f172a 0%, #111827 45%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 32px 6vw 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(2,6,23,0.45);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      width: fit-content;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 13px;
+      background: rgba(255,255,255,0.06);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      max-width: 940px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.55;
+      margin: 18px 0 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-weight: 700;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.14);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border: none;
+    }
+
+    .green {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border: none;
+    }
+
+    main {
+      padding: 28px 6vw 60px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 26px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .wide { grid-column: span 12; }
+    .half { grid-column: span 6; }
+    .third { grid-column: span 4; }
+    .two-thirds { grid-column: span 8; }
+
+    @media (max-width: 980px) {
+      .half, .third, .two-thirds {
+        grid-column: span 12;
+      }
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .metric .value {
+      font-size: 34px;
+      font-weight: 800;
+    }
+
+    .metric .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .process {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .process {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .step {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      min-height: 112px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step.active {
+      border-color: rgba(96,165,250,0.9);
+      box-shadow: 0 0 25px rgba(96,165,250,0.18);
+    }
+
+    .step.done {
+      border-color: rgba(52,211,153,0.75);
+    }
+
+    .step .num {
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .step h3 {
+      margin: 8px 0 6px;
+      font-size: 16px;
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .progress-wrap {
+      margin-top: 18px;
+      height: 12px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .progress {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, #34d399, #a78bfa);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .controls input {
+      min-width: 260px;
+      flex: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      overflow: hidden;
+      border-radius: 18px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(255,255,255,0.06);
+    }
+
+    tr:hover td {
+      background: rgba(255,255,255,0.04);
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ok { background: rgba(52,211,153,0.16); color: #86efac; }
+    .warn { background: rgba(251,191,36,0.16); color: #fde68a; }
+    .bad { background: rgba(251,113,133,0.16); color: #fecdd3; }
+    .info { background: rgba(96,165,250,0.16); color: #bfdbfe; }
+    .purple { background: rgba(167,139,250,0.16); color: #ddd6fe; }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .timeline-item {
+      border-left: 3px solid var(--blue);
+      padding: 8px 0 8px 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .timeline-item strong {
+      color: var(--text);
+    }
+
+    .chart {
+      height: 260px;
+      display: flex;
+      align-items: end;
+      gap: 14px;
+      padding-top: 18px;
+    }
+
+    .bar {
+      flex: 1;
+      min-width: 38px;
+      border-radius: 14px 14px 6px 6px;
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      position: relative;
+      transition: 0.4s ease;
+    }
+
+    .bar span {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .bar small {
+      position: absolute;
+      bottom: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .note {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .footer {
+      margin-top: 30px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
+
 <body>
-<div class="app">
-  <section class="hero">
-    <div class="heroMain">
-      <div class="badge">Стартап-диплом • Публикуемый MVP</div>
-      <h1>ReconFlow Commerce</h1>
-      <p class="muted">Платформа автоматизированного учёта и контроля расчётных операций для e-commerce-компании, которая продаёт товары онлайн, работает через посредников по доставке и реализует цифровые лицензии.</p>
-      <div class="actions topGap">
-        <button class="btn primary" onclick="document.getElementById('analytics').scrollIntoView({behavior:'smooth'})">Перейти к дашборду</button>
-        <button class="btn secondary" onclick="startTour()">▶ Как платформа обрабатывает данные</button>
-        <button class="btn ghost">▣ QR для защиты</button>
+  <header>
+    <div class="topline">
+      <div class="brand">
+        <span class="badge">MVP для ВКР · Автоматизированный учет и контроль расчетных операций</span>
+        <h1>FinControl VKR</h1>
       </div>
-      <div class="grid3 topGap">
-        <div class="card"><div class="muted small">Операций за неделю</div><div class="big">20</div></div>
-        <div class="card"><div class="muted small">Проблемных кейсов</div><div class="big">8</div></div>
-        <div class="card"><div class="muted small">Эффект в месяц</div><div class="big">44 400 ₽</div></div>
+      <div class="actions">
+        <button class="primary" onclick="runProcessing()">Запустить обработку</button>
+        <button onclick="resetDemo()">Сбросить</button>
+        <button class="green" onclick="exportJSON()">Экспорт JSON</button>
+        <button onclick="exportCSV()">Экспорт CSV</button>
       </div>
     </div>
-    <div class="card">
-      <h3>Сценарий демонстрации</h3>
-      <p class="muted">Одна неделя работы компании: товары + лицензии.</p>
-      <div class="stack">
-        <div class="stepBox"><span>1</span><div>До платформы: 6 источников и ручная сверка.</div></div>
-        <div class="stepBox"><span>2</span><div>После платформы: единый профиль операции.</div></div>
-        <div class="stepBox"><span>3</span><div>16 операций закрыто автоматически, 4 направлены в исключения.</div></div>
-        <div class="stepBox"><span>4</span><div>Предотвращённый эффект: 11 100 ₽ за неделю.</div></div>
+    <p class="subtitle">
+      Демонстрационная платформа показывает, как разрозненные события электронной коммерции
+      преобразуются в проверенный расчетно-учетный реестр: загрузка событий, нормализация,
+      сопоставление заказа, оплаты, комиссии, возврата и банковского поступления, выявление исключений
+      и формирование итоговой аналитики.
+    </p>
+  </header>
+
+  <main>
+    <section class="grid">
+      <div class="card third metric">
+        <div class="label">Обработано событий</div>
+        <div class="value" id="eventsCount">0</div>
+        <div class="hint">Заказы, оплаты, комиссии, возвраты, банковские поступления</div>
       </div>
-    </div>
-  </section>
 
-  <section class="row between topGap">
-    <div>
-      <h2>Режим демонстрации</h2>
-      <p class="muted">Покажи контраст между состоянием компании до платформы и после её запуска.</p>
-    </div>
-    <div class="toggle">
-      <button id="beforeBtn" onclick="setMode('before')">До платформы</button>
-      <button id="afterBtn" class="active" onclick="setMode('after')">После платформы</button>
-    </div>
-  </section>
-
-  <section class="grid4">
-    <div class="card"><div class="muted small">Источников данных</div><div class="medium">6</div></div>
-    <div class="card"><div class="muted small">Автоматически закрыто</div><div class="medium">16 / 20</div></div>
-    <div class="card"><div class="muted small">Исключения</div><div class="medium">4</div></div>
-    <div class="card"><div class="muted small">Эффект за неделю</div><div class="medium">11 100 ₽</div></div>
-  </section>
-
-  <section id="sources" class="grid3 topGap">
-    <div class="card sourceName">Интернет-магазин / OMS</div>
-    <div class="card sourceName">Маркетплейс</div>
-    <div class="card sourceName">Платёжный шлюз</div>
-    <div class="card sourceName">Логистический посредник</div>
-    <div class="card sourceName">Биллинг лицензий</div>
-    <div class="card sourceName">Банковская выписка</div>
-  </section>
-
-  <section class="grid2 topGap">
-    <div class="card">
-      <h3 id="modeTitle">Состояние после платформы</h3>
-      <div class="stack" id="modeList"></div>
-    </div>
-    <div class="card" id="architecture">
-      <h3>Архитектура платформы</h3>
-      <div class="stack">
-        <div class="flow">1. Источники данных</div>
-        <div class="flow">2. Нормализация</div>
-        <div class="flow">3. Сопоставление</div>
-        <div class="flow">4. Правила интерпретации</div>
-        <div class="flow">5. Центр исключений</div>
-        <div class="flow">6. Аналитика</div>
+      <div class="card third metric">
+        <div class="label">Сформировано операций</div>
+        <div class="value" id="ordersCount">0</div>
+        <div class="hint">Сгруппированные жизненные циклы заказов</div>
       </div>
-    </div>
-  </section>
 
-  <section id="registry" class="topGap">
-    <div class="row between">
-      <div>
-        <h2>Единый реестр операций</h2>
-        <p class="muted">20 операций за неделю: товары и лицензии.</p>
+      <div class="card third metric">
+        <div class="label">Исключения контроля</div>
+        <div class="value" id="exceptionsCount">0</div>
+        <div class="hint">Расхождения, возвраты, неполные цепочки</div>
       </div>
-      <div class="filters">
-        <div class="search"><span>⌕</span><input id="searchInput" placeholder="Поиск по ID, каналу или проблеме" /></div>
-        <select id="statusFilter">
-          <option value="all">Все статусы</option>
-          <option value="Сопоставлено">Сопоставлено</option>
-          <option value="Автокоррекция">Автокоррекция</option>
-          <option value="Автосвязка">Автосвязка</option>
-          <option value="Исключение">Исключение</option>
-        </select>
+
+      <div class="card wide">
+        <h2>Анимация процесса обработки</h2>
+        <p class="note">
+          Для демонстрации комиссии процесс проходит 6 этапов. Каждый этап имитирует работу платформы
+          как контрольного слоя между маркетплейсом, платежной системой, банком и бухгалтерским контуром.
+        </p>
+
+        <div class="process">
+          <div class="step" id="step0">
+            <div class="num">01</div>
+            <h3>Импорт</h3>
+            <p>Загрузка 100+ цифровых событий из разных источников.</p>
+          </div>
+          <div class="step" id="step1">
+            <div class="num">02</div>
+            <h3>Нормализация</h3>
+            <p>Приведение дат, сумм, статусов и идентификаторов к единому формату.</p>
+          </div>
+          <div class="step" id="step2">
+            <div class="num">03</div>
+            <h3>Сопоставление</h3>
+            <p>Связь заказа, оплаты, комиссии, возврата и поступления.</p>
+          </div>
+          <div class="step" id="step3">
+            <div class="num">04</div>
+            <h3>Классификация</h3>
+            <p>Выручка, комиссия, возврат, спорная операция, аванс.</p>
+          </div>
+          <div class="step" id="step4">
+            <div class="num">05</div>
+            <h3>Контроль</h3>
+            <p>Поиск расхождений, неполных цепочек и нестандартных операций.</p>
+          </div>
+          <div class="step" id="step5">
+            <div class="num">06</div>
+            <h3>Реестр</h3>
+            <p>Формирование итоговой таблицы для учета и управленческой аналитики.</p>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress" id="progress"></div>
+        </div>
       </div>
-    </div>
-    <div class="card" id="tableWrapCard">
-      <div class="tableWrap"><table>
-        <thead><tr><th>ID</th><th>Тип</th><th>Канал</th><th>Сумма</th><th>Комиссия</th><th>Статус</th><th>Проблема</th><th>Эффект</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table></div>
-    </div>
-  </section>
 
-  <section id="exceptions" class="topGap">
-    <h2>Центр исключений</h2>
-    <p class="muted">Нестандартные операции переводятся в отдельный контур контроля.</p>
-    <div class="grid2" id="exceptionGrid"></div>
-  </section>
-
-  <section id="analytics" class="topGap">
-    <h2>Аналитика эффекта</h2>
-    <p class="muted">Итоговый результат, который видит комиссия на dashboard.</p>
-    <div class="grid5 topGap">
-      <div class="card"><div class="muted small">Операций за неделю</div><div class="big">20</div></div>
-      <div class="card"><div class="muted small">Автоматически закрыто</div><div class="big">16</div></div>
-      <div class="card"><div class="muted small">Исключений</div><div class="big">4</div></div>
-      <div class="card"><div class="muted small">Эффект за неделю</div><div class="big">11 100 ₽</div></div>
-      <div class="card"><div class="muted small">Потенциал в месяц</div><div class="big">44 400 ₽</div></div>
-    </div>
-    <div class="grid2 topGap">
-      <div class="card">
-        <h3>Статусы обработки</h3>
-        <div class="barBox"><div class="barLabel"><span>Сопоставлено</span><span>12</span></div><div class="barTrack"><div class="barFill" style="width:60%"></div></div></div>
-        <div class="barBox topGap"><div class="barLabel"><span>Автоматически закрыто</span><span>4</span></div><div class="barTrack"><div class="barFill" style="width:20%"></div></div></div>
-        <div class="barBox topGap"><div class="barLabel"><span>Исключения</span><span>4</span></div><div class="barTrack"><div class="barFill" style="width:20%"></div></div></div>
+      <div class="card two-thirds">
+        <h2>Итоговый реестр расчетных операций</h2>
+        <div class="controls">
+          <input id="searchInput" placeholder="Поиск по заказу, источнику или статусу..." oninput="renderTable()" />
+          <select id="statusFilter" onchange="renderTable()">
+            <option value="all">Все статусы</option>
+            <option value="ok">Без отклонений</option>
+            <option value="exception">С исключениями</option>
+            <option value="return">Возврат</option>
+          </select>
+          <select id="sourceFilter" onchange="renderTable()">
+            <option value="all">Все источники</option>
+            <option value="Marketplace">Marketplace</option>
+            <option value="Payment Gateway">Payment Gateway</option>
+            <option value="Bank">Bank</option>
+          </select>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Заказ</th>
+                <th>Источник</th>
+                <th>Сумма</th>
+                <th>Комиссия</th>
+                <th>К выплате</th>
+                <th>Статус</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="7" class="note">Нажми «Запустить обработку», чтобы сформировать реестр.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div class="card">
-        <h3>Из чего состоит экономия</h3>
-        <div class="barBox"><div class="barLabel"><span>Комиссии и удержания</span><span>3 200 ₽</span></div><div class="barTrack"><div class="barFill" style="width:29%"></div></div></div>
-        <div class="barBox topGap"><div class="barLabel"><span>Возвраты и корректировки</span><span>2 100 ₽</span></div><div class="barTrack"><div class="barFill" style="width:19%"></div></div></div>
-        <div class="barBox topGap"><div class="barLabel"><span>Лицензионная выручка</span><span>3 000 ₽</span></div><div class="barTrack"><div class="barFill" style="width:27%"></div></div></div>
-        <div class="barBox topGap"><div class="barLabel"><span>Ручная сверка</span><span>2 800 ₽</span></div><div class="barTrack"><div class="barFill" style="width:25%"></div></div></div>
+
+      <div class="card third">
+        <h2>Карточка операции</h2>
+        <div id="details" class="note">
+          Выбери операцию в таблице, чтобы увидеть жизненный цикл заказа.
+        </div>
       </div>
-    </div>
-  </section>
 
-  <section class="topGap">
-    <div class="card qrCard">
-      <div>
-        <div class="badge">Финальный экран защиты</div>
-        <h3>Протестировать MVP по QR-коду</h3>
-        <p class="muted">После публикации сайта вставь сюда QR-код и используй экран как завершающий слайд презентации.</p>
+      <div class="card half">
+        <h2>Структура выявленных исключений</h2>
+        <div class="chart" id="chart"></div>
       </div>
-      <div class="qrBox">Здесь будет QR-код<br/>после публикации сайта</div>
-    </div>
-  </section>
-</div>
 
-<div id="overlay" class="overlay">
-  <div class="overlayCard">
-    <div class="row between"><div><div class="badge">Guided motion walkthrough</div><h3 id="overlayTitle">Сбор данных</h3></div><button class="iconBtn" onclick="stopTour()">✕</button></div>
-    <p class="muted" id="overlayText"></p>
-    <div class="progress" id="progress"></div>
-    <div class="row right topGap">
-      <button class="btn secondary" id="prevBtn" onclick="prevStep()">Назад</button>
-      <button class="btn primary" id="nextBtn" onclick="nextStep()">Следующий этап</button>
-    </div>
-  </div>
-</div>
+      <div class="card half">
+        <h2>Учетно-контрольная интерпретация</h2>
+        <p class="note">
+          MVP демонстрирует, что платформа не заменяет бухгалтерскую систему. Она готовит проверенный массив данных:
+          связывает события, выделяет отклонения, классифицирует операции и формирует реестр, который может быть
+          использован бухгалтерией, финансовым менеджером или внутренним контролем.
+        </p>
+        <div id="summary"></div>
+      </div>
+    </section>
 
-<script>
-const operations = [
-  ['ORD-001','Товар','Сайт',12400,620,'Сопоставлено','—',0],['ORD-002','Товар','Маркетплейс',8900,712,'Сопоставлено','—',0],['ORD-003','Товар','Сайт',15600,780,'Сопоставлено','—',0],['ORD-004','Товар','Маркетплейс',6800,544,'Сопоставлено','—',0],['ORD-005','Товар','Сайт',21300,1065,'Сопоставлено','—',0],['ORD-006','Товар','Сайт',10200,510,'Сопоставлено','—',0],['ORD-007','Товар','Маркетплейс',4900,392,'Сопоставлено','—',0],['ORD-008','Товар','Сайт',18700,935,'Сопоставлено','—',0],['ORD-009','Товар','Маркетплейс',13500,1080,'Автокоррекция','Скрытое удержание логистики',850],['ORD-010','Товар','Сайт',9800,490,'Автосвязка','Неидентифицированный возврат',1300],['ORD-011','Товар','Маркетплейс',11400,912,'Исключение','Частичный возврат',650],['ORD-012','Товар','Сайт',5600,280,'Автосвязка','Банк без reference',450],['ORD-013','Товар','Маркетплейс',16200,1296,'Исключение','Подозрение на двойную комиссию',1100],['ORD-014','Товар','Сайт',14900,745,'Сопоставлено','—',0],['LIC-001','Лицензия','Биллинг',3900,195,'Сопоставлено','—',0],['LIC-002','Лицензия','Биллинг',36000,0,'Исключение','Годовая лицензия',3000],['LIC-003','Лицензия','Биллинг',5400,270,'Сопоставлено','—',0],['LIC-004','Лицензия','Биллинг',24000,0,'Сопоставлено','—',0],['LIC-005','Лицензия','Партнёрский канал',18000,1250,'Автокоррекция','Комиссия партнёра',1250],['LIC-006','Лицензия','Биллинг',12000,0,'Исключение','Платёж без связки с договором',2500]
-].map(([id,type,channel,gross,fee,status,issue,effect]) => ({id,type,channel,gross,fee,status,issue,effect}))
-const modeMap = {
-  before: ['20 операций распределены между 6 источниками.','Часть выплат выглядит штатно, но содержит скрытые удержания.','Лицензионная выручка требует отдельной ручной интерпретации.','Закрытие недели зависит от ручной сверки.'],
-  after: ['16 операций закрываются автоматически.','4 нестандартные операции передаются в центр исключений.','Возвраты, удержания и партнёрские комиссии становятся прозрачными.','Компания получает единый расчётно-учётный результат.']
-}
-const tour = [
-  {title:'Сбор данных',text:'Платформа собирает события из 6 разрозненных источников.',target:'sources'},
-  {title:'Нормализация',text:'Все события приводятся к единому профилю операции.',target:'architecture'},
-  {title:'Сопоставление',text:'Система связывает заказ, платёж, возврат и выплату.',target:'registry'},
-  {title:'Исключения',text:'Нестандартные кейсы переводятся в отдельный центр контроля.',target:'exceptions'},
-  {title:'Результат',text:'На выходе — единый реестр операций и экономический эффект.',target:'analytics'}
-]
-let mode = 'after'
-let step = 0
-let timer = null
-function fmt(n){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n)}
-function statusClass(s){return s==='Сопоставлено'?'ok':(s==='Исключение'?'warn':'auto')}
-function renderMode(){
-  document.getElementById('modeTitle').textContent = mode==='before'?'Состояние до платформы':'Состояние после платформы'
-  document.getElementById('beforeBtn').classList.toggle('active',mode==='before')
-  document.getElementById('afterBtn').classList.toggle('active',mode==='after')
-  document.getElementById('modeList').innerHTML = modeMap[mode].map(x => `<div class="bullet">${x}</div>`).join('')
-}
-function setMode(next){mode=next;renderMode()}
-function renderRows(){
-  const q=(document.getElementById('searchInput').value||'').toLowerCase().trim()
-  const filter=document.getElementById('statusFilter').value
-  const rows=operations.filter(x => (filter==='all'||x.status===filter) && (!q || [x.id,x.type,x.channel,x.issue,x.status].join(' ').toLowerCase().includes(q)))
-  document.getElementById('rows').innerHTML = rows.map(x => `<tr><td class="strong">${x.id}</td><td>${x.type}</td><td>${x.channel}</td><td>${fmt(x.gross)}</td><td>${fmt(x.fee)}</td><td><span class="pill ${statusClass(x.status)}">${x.status}</span></td><td class="muted">${x.issue}</td><td>${x.effect?fmt(x.effect):'—'}</td></tr>`).join('')
-}
-function renderExceptions(){
-  const items=operations.filter(x=>x.status==='Исключение')
-  document.getElementById('exceptionGrid').innerHTML = items.map(x => `<div class="card"><div class="row between"><h3>${x.id}</h3><span class="pill warn">Требует проверки</span></div><div class="issueTitle">${x.issue}</div><div class="issueBox"><div class="issueHead">⚠ Что видно без платформы</div><p class="muted">Риск искажения расчётной информации и ручная перепроверка операции.</p></div><div class="issueBox"><div class="issueHead">🔗 Действие платформы</div><p class="muted">Операция направлена в контролируемый центр исключений с причиной и ожидаемым действием.</p></div><div class="effectLine"><span class="muted">Потенциальный эффект</span><strong>${fmt(x.effect)}</strong></div></div>`).join('')
-}
-function clearSpots(){['sources','architecture','registry','exceptions','analytics'].forEach(id=>document.getElementById(id).classList.remove('spotlight'))}
-function renderTour(){
-  document.getElementById('overlayTitle').textContent=tour[step].title
-  document.getElementById('overlayText').textContent=tour[step].text
-  document.getElementById('progress').innerHTML=tour.map((_,i)=>`<div class="dot ${i<=step?'active':''}"></div>`).join('')
-  document.getElementById('prevBtn').disabled=step===0
-  clearSpots();document.getElementById(tour[step].target).classList.add('spotlight');document.getElementById(tour[step].target).scrollIntoView({behavior:'smooth',block:'center'})
-}
-function schedule(){clearTimeout(timer);if(step<tour.length-1){timer=setTimeout(()=>{step++;renderTour();schedule()},3200)}else{timer=setTimeout(()=>{document.getElementById('overlayTitle').textContent='Демонстрация завершена';document.getElementById('overlayText').textContent='Теперь можно вернуться к dashboard и показать итоговый результат.';document.getElementById('nextBtn').textContent='Вернуться к дашборду'},2800)}}
-function startTour(){step=0;document.getElementById('overlay').classList.add('show');document.getElementById('nextBtn').textContent='Следующий этап';renderTour();schedule()}
-function stopTour(){clearTimeout(timer);document.getElementById('overlay').classList.remove('show');clearSpots();step=0}
-function nextStep(){if(document.getElementById('nextBtn').textContent.includes('Вернуться')){stopTour();return}clearTimeout(timer);if(step<tour.length-1){step++;renderTour();schedule()}}
-function prevStep(){clearTimeout(timer);if(step>0){step--;renderTour();schedule()}}
-renderMode();renderRows();renderExceptions();
-document.getElementById('searchInput').addEventListener('input',renderRows)
-document.getElementById('statusFilter').addEventListener('change',renderRows)
-</script>
+    <div class="footer">
+      FinControl VKR · MVP демонстрационной платформы для защиты ВКР · Один HTML-файл без сборки и зависимостей
+    </div>
+  </main>
+
+  <script>
+    let rawEvents = [];
+    let processed = [];
+    let isProcessed = false;
+
+    const stages = [
+      "Импорт событий",
+      "Нормализация данных",
+      "Сопоставление расчетных событий",
+      "Классификация операций",
+      "Контроль исключений",
+      "Формирование итогового реестра"
+    ];
+
+    function money(value) {
+      return new Intl.NumberFormat("ru-RU", {
+        style: "currency",
+        currency: "RUB",
+        maximumFractionDigits: 0
+      }).format(value);
+    }
+
+    function generateEvents() {
+      const events = [];
+      const sources = ["Marketplace", "Payment Gateway", "Bank"];
+      const cities = ["Москва", "Казань", "Санкт-Петербург", "Екатеринбург", "Новосибирск", "Краснодар"];
+      const count = 128;
+
+      for (let i = 1; i <= count; i++) {
+        const orderId = "ORD-" + String(1000 + i);
+        const gross = 1800 + Math.round(Math.random() * 42000);
+        const commissionRate = [0.08, 0.1, 0.12, 0.15][i % 4];
+        let commission = Math.round(gross * commissionRate);
+        let returnAmount = 0;
+        let status = "ok";
+        let issue = "Нет отклонений";
+
+        if (i % 11 === 0) {
+          status = "return";
+          returnAmount = Math.round(gross * 0.45);
+          issue = "Частичный возврат покупателю";
+        }
+
+        if (i % 17 === 0) {
+          status = "exception";
+          commission += 700;
+          issue = "Комиссия выше ожидаемой";
+        }
+
+        if (i % 23 === 0) {
+          status = "exception";
+          issue = "Нет подтверждения банковского поступления";
+        }
+
+        if (i % 31 === 0) {
+          status = "exception";
+          issue = "Расхождение между оплатой и заказом";
+        }
+
+        const payout = Math.max(gross - commission - returnAmount, 0);
+        const source = sources[i % sources.length];
+
+        events.push({
+          eventId: "EVT-" + String(50000 + i),
+          orderId,
+          date: "2026-05-" + String((i % 28) + 1).padStart(2, "0"),
+          source,
+          customerRegion: cities[i % cities.length],
+          gross,
+          commission,
+          returnAmount,
+          payout,
+          status,
+          issue,
+          type: i % 11 === 0 ? "Возврат" : "Продажа"
+        });
+      }
+
+      return events;
+    }
+
+    function resetSteps() {
+      for (let i = 0; i < 6; i++) {
+        const step = document.getElementById("step" + i);
+        step.classList.remove("active", "done");
+      }
+      document.getElementById("progress").style.width = "0%";
+    }
+
+    function runProcessing() {
+      resetSteps();
+      rawEvents = generateEvents();
+      processed = [];
+      isProcessed = false;
+
+      document.getElementById("tableBody").innerHTML =
+        '<tr><td colspan="7" class="note">Идет обработка событий...</td></tr>';
+
+      document.getElementById("details").innerHTML =
+        "Платформа выполняет импорт, нормализацию и контроль расчетных событий.";
+
+      let stage = 0;
+
+      const interval = setInterval(() => {
+        if (stage > 0) {
+          document.getElementById("step" + (stage - 1)).classList.remove("active");
+          document.getElementById("step" + (stage - 1)).classList.add("done");
+        }
+
+        if (stage < 6) {
+          document.getElementById("step" + stage).classList.add("active");
+          document.getElementById("progress").style.width = ((stage + 1) / 6 * 100) + "%";
+          document.getElementById("details").innerHTML =
+            "<strong>" + stages[stage] + "</strong><br><br>" +
+            "Выполняется этап обработки расчетных данных. После завершения будет сформирован итоговый реестр.";
+          stage++;
+        } else {
+          clearInterval(interval);
+          document.getElementById("step5").classList.remove("active");
+          document.getElementById("step5").classList.add("done");
+          finishProcessing();
+        }
+      }, 650);
+    }
+
+    function finishProcessing() {
+      processed = rawEvents.map(item => {
+        let controlStatus = "Без отклонений";
+        let badge = "ok";
+
+        if (item.status === "return") {
+          controlStatus = "Возврат";
+          badge = "return";
+        }
+
+        if (item.status === "exception") {
+          controlStatus = "Требует проверки";
+          badge = "exception";
+        }
+
+        return {
+          ...item,
+          controlStatus,
+          badge,
+          accountingInterpretation: getAccountingText(item)
+        };
+      });
+
+      isProcessed = true;
+      updateMetrics();
+      renderTable();
+      renderChart();
+      renderSummary();
+      showDetails(processed[0].orderId);
+    }
+
+    function getAccountingText(item) {
+      if (item.status === "ok") {
+        return "Операция может быть передана в учетный контур: выручка, комиссия посредника и сумма к выплате согласованы.";
+      }
+
+      if (item.status === "return") {
+        return "Требуется корректировка реализации и расчетов: обнаружен частичный или полный возврат.";
+      }
+
+      return "Операция направляется на контроль: выявлено отклонение, которое требует проверки финансовым специалистом.";
+    }
+
+    function updateMetrics() {
+      const exceptions = processed.filter(x => x.status === "exception").length;
+      document.getElementById("eventsCount").textContent = rawEvents.length;
+      document.getElementById("ordersCount").textContent = processed.length;
+      document.getElementById("exceptionsCount").textContent = exceptions;
+    }
+
+    function renderTable() {
+      if (!isProcessed) return;
+
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const status = document.getElementById("statusFilter").value;
+      const source = document.getElementById("sourceFilter").value;
+
+      let rows = processed.filter(item => {
+        const matchesSearch =
+          item.orderId.toLowerCase().includes(search) ||
+          item.source.toLowerCase().includes(search) ||
+          item.controlStatus.toLowerCase().includes(search);
+
+        const matchesStatus =
+          status === "all" ||
+          status === item.status ||
+          status === item.badge;
+
+        const matchesSource =
+          source === "all" || source === item.source;
+
+        return matchesSearch && matchesStatus && matchesSource;
+      });
+
+      const body = document.getElementById("tableBody");
+
+      if (rows.length === 0) {
+        body.innerHTML = '<tr><td colspan="7" class="note">Нет операций по выбранным фильтрам.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = rows.slice(0, 60).map(item => {
+        const tagClass = item.status === "ok" ? "ok" : item.status === "return" ? "warn" : "bad";
+        return `
+          <tr>
+            <td><strong>${item.orderId}</strong><br><span class="note">${item.date}</span></td>
+            <td>${item.source}<br><span class="note">${item.customerRegion}</span></td>
+            <td>${money(item.gross)}</td>
+            <td>${money(item.commission)}</td>
+            <td>${money(item.payout)}</td>
+            <td><span class="tag ${tagClass}">${item.controlStatus}</span><br><span class="note">${item.issue}</span></td>
+            <td><button onclick="showDetails('${item.orderId}')">Открыть</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function showDetails(orderId) {
+      const item = processed.find(x => x.orderId === orderId);
+      if (!item) return;
+
+      const statusClass = item.status === "ok" ? "ok" : item.status === "return" ? "warn" : "bad";
+
+      document.getElementById("details").innerHTML = `
+        <span class="tag ${statusClass}">${item.controlStatus}</span>
+        <h3>${item.orderId}</h3>
+        <p class="note">${item.accountingInterpretation}</p>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <strong>1. Заказ создан</strong><br>
+            Источник: Marketplace · Валовая сумма: ${money(item.gross)}
+          </div>
+          <div class="timeline-item">
+            <strong>2. Оплата подтверждена</strong><br>
+            Источник: Payment Gateway · Статус платежа сопоставлен с заказом
+          </div>
+          <div class="timeline-item">
+            <strong>3. Удержана комиссия</strong><br>
+            Комиссия посредника: ${money(item.commission)}
+          </div>
+          <div class="timeline-item">
+            <strong>4. Проверка возвратов</strong><br>
+            Возврат: ${money(item.returnAmount)}
+          </div>
+          <div class="timeline-item">
+            <strong>5. Банковское поступление</strong><br>
+            Сумма к выплате: ${money(item.payout)}
+          </div>
+          <div class="timeline-item">
+            <strong>6. Контрольный вывод</strong><br>
+            ${item.issue}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChart() {
+      const ok = processed.filter(x => x.status === "ok").length;
+      const returns = processed.filter(x => x.status === "return").length;
+      const exceptions = processed.filter(x => x.status === "exception").length;
+
+      const max = Math.max(ok, returns, exceptions, 1);
+
+      const data = [
+        { label: "Норма", value: ok, color: "linear-gradient(180deg, #34d399, #059669)" },
+        { label: "Возвраты", value: returns, color: "linear-gradient(180deg, #fbbf24, #d97706)" },
+        { label: "Исключения", value: exceptions, color: "linear-gradient(180deg, #fb7185, #e11d48)" }
+      ];
+
+      document.getElementById("chart").innerHTML = data.map(item => `
+        <div class="bar" style="height:${Math.max(item.value / max * 210, 18)}px; background:${item.color};">
+          <span>${item.value}</span>
+          <small>${item.label}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderSummary() {
+      const revenue = processed.reduce((sum, x) => sum + x.gross, 0);
+      const commission = processed.reduce((sum, x) => sum + x.commission, 0);
+      const returns = processed.reduce((sum, x) => sum + x.returnAmount, 0);
+      const payout = processed.reduce((sum, x) => sum + x.payout, 0);
+
+      document.getElementById("summary").innerHTML = `
+        <table>
+          <tr><th>Показатель</th><th>Значение</th></tr>
+          <tr><td>Валовая сумма заказов</td><td>${money(revenue)}</td></tr>
+          <tr><td>Комиссии и удержания</td><td>${money(commission)}</td></tr>
+          <tr><td>Возвраты</td><td>${money(returns)}</td></tr>
+          <tr><td>Итоговая сумма к выплате</td><td>${money(payout)}</td></tr>
+        </table>
+      `;
+    }
+
+    function resetDemo() {
+      rawEvents = [];
+      processed = [];
+      isProcessed = false;
+      resetSteps();
+
+      document.getElementById("eventsCount").textContent = "0";
+      document.getElementById("ordersCount").textContent = "0";
+      document.getElementById("exceptionsCount").textContent = "0";
+      document.getElementById("tableBody").innerHTML =
+        '<tr><td colspan="7" class="note">Нажми «Запустить обработку», чтобы сформировать реестр.</td></tr>';
+      document.getElementById("details").innerHTML =
+        "Выбери операцию в таблице, чтобы увидеть жизненный цикл заказа.";
+      document.getElementById("chart").innerHTML = "";
+      document.getElementById("summary").innerHTML = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("statusFilter").value = "all";
+      document.getElementById("sourceFilter").value = "all";
+    }
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      if (!isProcessed) {
+        alert("Сначала запусти обработку.");
+        return;
+      }
+
+      downloadFile(
+        "fincontrol-vkr-register.json",
+        JSON.stringify(processed, null, 2),
+        "application/json"
+      );
+    }
+
+    function exportCSV() {
+      if (!isProcessed) {
+        alert("Сначала запусти обработку.");
+        return;
+      }
+
+      const header = [
+        "orderId",
+        "date",
+        "source",
+        "gross",
+        "commission",
+        "returnAmount",
+        "payout",
+        "controlStatus",
+        "issue"
+      ];
+
+      const rows = processed.map(item =>
+        header.map(key => `"${String(item[key]).replaceAll('"', '""')}"`).join(";")
+      );
+
+      downloadFile(
+        "fincontrol-vkr-register.csv",
+        header.join(";") + "\n" + rows.join("\n"),
+        "text/csv;charset=utf-8"
+      );
+    }
+  </script>
 </body>
 </html>
